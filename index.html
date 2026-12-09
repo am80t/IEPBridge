@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>IEPBridge — Parent IEP Meeting Planner &amp; Modification Studio</title>
+  <meta name="description" content="Private, browser-only IEP meeting planner for parents: organize topics, define desired outcomes, generate a basic IEP template, or create a modified version of a school-provided IEP." />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="IEPBridge" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: #f4f6fa;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    @media (max-width: 640px) {
+      input, select, textarea { font-size: 16px !important; }
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      .print-break { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-[#0f172a] text-white border-b border-slate-800 no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <img src="data:image/jpeg;base64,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" alt="IEPBridge Logo" class="w-11 h-11 rounded-xl object-cover bg-white p-0.5 shrink-0" />
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-extrabold text-lg sm:text-xl tracking-tight">IEPBridge</h1>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-500/20 text-teal-300 border border-teal-500/30">Special Needs</span>
+          </div>
+          <p class="text-xs text-slate-300 mt-0.5">IEP Meeting Agenda, Desired Outcomes, Template Generator &amp; Redline Editor</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="loadDemo()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition cursor-pointer">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Demo
+        </button>
+        <button type="button" onclick="exportJSON()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 font-medium text-xs transition cursor-pointer">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i> Save File
+        </button>
+        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 font-medium text-xs transition cursor-pointer">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i> Load File
+          <input type="file" accept=".json,application/json" onchange="importJSON(event)" class="hidden" />
+        </label>
+        <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-semibold text-xs transition cursor-pointer">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print / PDF
+        </button>
+        <button type="button" onclick="openResetModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-slate-300 hover:text-rose-200 border border-slate-700 text-xs transition cursor-pointer" title="Reset">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Disclaimer Banner -->
+  <div class="bg-amber-50 border-b border-amber-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-start gap-2.5">
+      <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+      <p class="text-xs text-amber-950 leading-relaxed">
+        <strong>Planning Tool Only — Not Legal or Medical Advice:</strong> IEPBridge helps parents organize meeting priorities, draft desired outcomes, and prepare proposed IEP edits. It does not constitute legal representation or medical advice. All data stays locally in your browser.
+      </p>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="bg-white border-b border-slate-200 sticky top-0 z-20 no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap gap-1.5" id="main-tabs"></div>
+      <div class="text-xs text-slate-500 font-medium" id="summary-counts"></div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Student & Meeting Context Strip -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 print-break">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div>
+          <label for="student-name" class="block text-[11px] font-semibold text-slate-600 mb-1">Student Name / Initials</label>
+          <input id="student-name" type="text" oninput="updateMeta()" placeholder="e.g., Maya R." class="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-teal-600" />
+        </div>
+        <div>
+          <label for="grade-age" class="block text-[11px] font-semibold text-slate-600 mb-1">Grade / Age &amp; School</label>
+          <input id="grade-age" type="text" oninput="updateMeta()" placeholder="e.g., Grade 2 • Lincoln Elementary" class="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-teal-600" />
+        </div>
+        <div>
+          <label for="meeting-date" class="block text-[11px] font-semibold text-slate-600 mb-1">IEP Meeting Date</label>
+          <input id="meeting-date" type="date" oninput="updateMeta()" class="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-teal-600" />
+        </div>
+        <div>
+          <label for="parent-vision" class="block text-[11px] font-semibold text-slate-600 mb-1">Parent Vision / Top Priority</label>
+          <input id="parent-vision" type="text" oninput="updateMeta()" placeholder="e.g., Independent reading &amp; sensory breaks" class="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-teal-600" />
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: Meeting Topics & Desired Outcomes -->
+    <div id="view-planner" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left: Topics to Cover (6 cols) -->
+      <section class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
+        <div>
+          <h2 class="font-bold text-base sm:text-lg text-slate-900 flex items-center gap-2">
+            <i data-lucide="message-square-plus" class="w-4 h-4 text-teal-600"></i>
+            1. Topics to Cover in Meeting
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">Add agenda items you want the IEP team to address and check them off during the meeting.</p>
+        </div>
+
+        <!-- Quick Add Topic Chips -->
+        <div class="flex flex-wrap gap-1.5 no-print" id="topic-chips"></div>
+
+        <!-- Custom Topic Form -->
+        <form onsubmit="addTopic(event)" class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5 no-print">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="topic-title" type="text" required placeholder="Topic title (e.g., Speech minutes)" class="sm:col-span-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-teal-600" />
+            <select id="topic-priority" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-teal-600">
+              <option value="Must Cover">Must Cover</option>
+              <option value="Important">Important</option>
+              <option value="If Time">If Time</option>
+            </select>
+          </div>
+          <div class="flex gap-2">
+            <input id="topic-notes" type="text" placeholder="Parent talking points or questions to ask..." class="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-teal-600" />
+            <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shrink-0 cursor-pointer">Add Topic</button>
+          </div>
+        </form>
+
+        <div id="topics-list" class="space-y-2.5"></div>
+      </section>
+
+      <!-- Right: Desired Outcomes & Asks (6 cols) -->
+      <section class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
+        <div>
+          <h2 class="font-bold text-base sm:text-lg text-slate-900 flex items-center gap-2">
+            <i data-lucide="target" class="w-4 h-4 text-amber-600"></i>
+            2. Outcomes &amp; Requests to Ask For
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">Define specific, measurable goals, accommodations, or services you are requesting and track the team’s response.</p>
+        </div>
+
+        <form onsubmit="addOutcome(event)" class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5 no-print">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <select id="outcome-cat" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-teal-600">
+              <option value="Accommodation / SDI">Accommodation / SDI</option>
+              <option value="Annual Goal">Annual Goal</option>
+              <option value="Related Service">Related Service</option>
+              <option value="Placement / LRE">Placement / LRE</option>
+              <option value="Evaluation / Data">Evaluation / Data</option>
+            </select>
+            <input id="outcome-ask" type="text" required placeholder="Specific ask (e.g., 2x/wk 30-min OT)" class="sm:col-span-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-teal-600" />
+          </div>
+          <div class="flex gap-2">
+            <input id="outcome-rationale" type="text" placeholder="Data / reason (e.g., teacher notes fatigue during writing)" class="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-teal-600" />
+            <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold shrink-0 cursor-pointer">Add Ask</button>
+          </div>
+        </form>
+
+        <div id="outcomes-list" class="space-y-2.5"></div>
+      </section>
+    </div>
+
+    <!-- VIEW 2: Basic IEP Template Generator -->
+    <div id="view-template" class="hidden space-y-4">
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-base sm:text-lg text-slate-900 flex items-center gap-2">
+              <i data-lucide="file-text" class="w-4 h-4 text-teal-600"></i>
+              Basic IEP Draft Template Generator
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">Generate a structured parent IEP draft pre-filled with your planned Topics and Desired Outcomes, then edit freely.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 no-print">
+            <button type="button" onclick="generateBasicTemplate()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold cursor-pointer">
+              <i data-lucide="wand-2" class="w-3.5 h-3.5"></i> Rebuild from Planner
+            </button>
+            <button type="button" onclick="copyText('template-editor', 'Copied IEP draft template')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+            </button>
+            <button type="button" onclick="downloadTxt('template-editor', 'parent_iep_draft.txt')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+              <i data-lucide="file-down" class="w-3.5 h-3.5"></i> Download .txt
+            </button>
+          </div>
+        </div>
+
+        <textarea id="template-editor" rows="20" oninput="updateTemplateText(this.value)" class="w-full rounded-xl border border-slate-300 bg-slate-50/50 p-4 text-xs sm:text-sm font-mono leading-relaxed text-slate-800 outline-none focus:bg-white focus:ring-2 focus:ring-teal-600"></textarea>
+      </section>
+    </div>
+
+    <!-- VIEW 3: Modify Provided IEP (Side-by-Side + Diff) -->
+    <div id="view-modify" class="hidden space-y-4">
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-base sm:text-lg text-slate-900 flex items-center gap-2">
+              <i data-lucide="git-compare" class="w-4 h-4 text-teal-600"></i>
+              Modify School-Provided IEP
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">Paste or upload the IEP provided by your school, create your parent-modified version, and review exact line-by-line changes.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 no-print">
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer">
+              <i data-lucide="file-up" class="w-3.5 h-3.5"></i> Upload .txt/.md
+              <input type="file" accept=".txt,.md,text/plain" onchange="uploadProvidedIEP(event)" class="hidden" />
+            </label>
+            <button type="button" onclick="copyOriginalToModified()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer">
+              <i data-lucide="copy-plus" class="w-3.5 h-3.5"></i> Copy Original &rarr; Modified
+            </button>
+            <button type="button" onclick="appendPlannerToModified()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold cursor-pointer">
+              <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Insert Planned Asks
+            </button>
+            <button type="button" onclick="downloadTxt('modified-iep', 'modified_iep_proposal.txt')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+              <i data-lucide="file-down" class="w-3.5 h-3.5"></i> Download Modified .txt
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div>
+            <label for="original-iep" class="block text-xs font-bold text-slate-700 mb-1.5">Original School-Provided IEP</label>
+            <textarea id="original-iep" rows="14" oninput="updateOriginalIEP(this.value)" placeholder="Paste the school's draft IEP text here..." class="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-xs font-mono leading-relaxed text-slate-700 outline-none focus:bg-white focus:ring-2 focus:ring-slate-900"></textarea>
+          </div>
+          <div>
+            <label for="modified-iep" class="block text-xs font-bold text-teal-800 mb-1.5">Your Parent-Modified IEP Proposal</label>
+            <textarea id="modified-iep" rows="14" oninput="updateModifiedIEP(this.value)" placeholder="Edit your modified version here..." class="w-full rounded-xl border border-teal-300 bg-teal-50/20 p-3 text-xs font-mono leading-relaxed text-slate-900 outline-none focus:bg-white focus:ring-2 focus:ring-teal-600"></textarea>
+          </div>
+        </div>
+
+        <!-- Live Redline Diff Preview -->
+        <div class="pt-4 border-t border-slate-200 print-break">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
+              <i data-lucide="list-diff" class="w-4 h-4 text-slate-600"></i>
+              Tracked Changes Summary (Original vs. Modified)
+            </h3>
+            <span id="diff-stats" class="text-xs font-semibold text-slate-600"></span>
+          </div>
+          <div id="diff-output" class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs font-mono space-y-1 max-h-72 overflow-y-auto"></div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-200/80 border-t border-slate-300/80 py-4 px-4 sm:px-6 text-xs text-slate-600">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <p><strong class="text-slate-800">Disclaimer &amp; Privacy:</strong> IEPBridge is a parent planning tool and is not legal or medical advice. All notes, templates, and IEP drafts stay locally in your browser.</p>
+      <span class="text-[11px] text-slate-500 font-medium shrink-0">IEPBridge</span>
+    </div>
+  </footer>
+
+  <!-- Reset Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200">
+      <h3 class="font-bold text-base text-slate-900">Clear All IEPBridge Data?</h3>
+      <p class="text-xs text-slate-600 mt-1.5">This resets your topics, desired outcomes, generated template, and IEP drafts in this browser.</p>
+      <div class="flex justify-end gap-2 mt-4">
+        <button type="button" onclick="closeResetModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">Cancel</button>
+        <button type="button" onclick="confirmReset()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white cursor-pointer">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg border border-slate-700 no-print"></div>
+
+  <script>
+    const STORAGE_KEY = 'iepbridge_v1';
+
+    const QUICK_TOPICS = [
+      'Present Levels (PLAAFP)',
+      'Annual Measurable Goals',
+      'Accommodations & SDI',
+      'Speech / OT / PT Services',
+      'Behavior Support (PBSP)',
+      'Inclusion / LRE',
+      'Extended School Year (ESY)',
+      'Transition Plan'
+    ];
+
+    let state = {
+      activeTab: 'planner',
+      studentName: '',
+      gradeAge: '',
+      meetingDate: '',
+      parentVision: '',
+      topics: [],
+      outcomes: [],
+      templateText: '',
+      originalIEP: '',
+      modifiedIEP: ''
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state = { ...state, ...JSON.parse(raw) };
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2500);
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      renderTabs();
+      document.getElementById('view-planner').classList.toggle('hidden', tab !== 'planner');
+      document.getElementById('view-template').classList.toggle('hidden', tab !== 'template');
+      document.getElementById('view-modify').classList.toggle('hidden', tab !== 'modify');
+      if (tab === 'template' && !state.templateText.trim()) generateBasicTemplate(true);
+      if (tab === 'modify') renderDiff();
+    }
+
+    function renderTabs() {
+      const tabs = [
+        { id: 'planner', label: '1. Topics & Outcomes' },
+        { id: 'template', label: '2. Basic IEP Template' },
+        { id: 'modify', label: '3. Modify Provided IEP' }
+      ];
+      document.getElementById('main-tabs').innerHTML = tabs.map(t => {
+        const active = state.activeTab === t.id;
+        return `<button type="button" onclick="switchTab('${t.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${active ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${t.label}</button>`;
+      }).join('');
+
+      const covered = state.topics.filter(t => t.done).length;
+      document.getElementById('summary-counts').textContent = `${covered}/${state.topics.length} Topics Covered • ${state.outcomes.length} Asks`;
+    }
+
+    function renderTopicChips() {
+      document.getElementById('topic-chips').innerHTML = QUICK_TOPICS.map(label => `
+        <button type="button" onclick="quickAddTopic('${label.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-teal-50 hover:text-teal-800 border border-slate-200 text-[11px] font-semibold text-slate-700 transition cursor-pointer">+ ${label}</button>
+      `).join('');
+    }
+
+    function quickAddTopic(title) {
+      state.topics.push({
+        id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        title,
+        priority: 'Important',
+        notes: '',
+        done: false
+      });
+      saveState();
+      renderTopics();
+      renderTabs();
+    }
+
+    function addTopic(e) {
+      e.preventDefault();
+      const titleEl = document.getElementById('topic-title');
+      const prioEl = document.getElementById('topic-priority');
+      const notesEl = document.getElementById('topic-notes');
+      if (!titleEl.value.trim()) return;
+      state.topics.push({
+        id: 't_' + Date.now(),
+        title: titleEl.value.trim(),
+        priority: prioEl.value,
+        notes: notesEl.value.trim(),
+        done: false
+      });
+      titleEl.value = '';
+      notesEl.value = '';
+      saveState();
+      renderTopics();
+      renderTabs();
+    }
+
+    function toggleTopicDone(id) {
+      const t = state.topics.find(x => x.id === id);
+      if (t) t.done = !t.done;
+      saveState();
+      renderTopics();
+      renderTabs();
+    }
+
+    function deleteTopic(id) {
+      state.topics = state.topics.filter(x => x.id !== id);
+      saveState();
+      renderTopics();
+      renderTabs();
+    }
+
+    function renderTopics() {
+      const el = document.getElementById('topics-list');
+      if (!state.topics.length) {
+        el.innerHTML = `<div class="text-center py-6 text-xs text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-200">No topics yet. Click a quick-add chip above or add your own topic.</div>`;
+        return;
+      }
+      const badgeMap = {
+        'Must Cover': 'bg-rose-100 text-rose-800',
+        'Important': 'bg-amber-100 text-amber-800',
+        'If Time': 'bg-slate-200 text-slate-700'
+      };
+      el.innerHTML = state.topics.map(t => `
+        <div class="rounded-xl border ${t.done ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-200 bg-white'} p-3 flex items-start justify-between gap-2.5">
+          <div class="flex items-start gap-2.5">
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTopicDone('${t.id}')" class="mt-1 w-4 h-4 accent-teal-600 cursor-pointer" />
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-xs sm:text-sm ${t.done ? 'line-through text-slate-400' : 'text-slate-900'}">${escapeHtml(t.title)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeMap[t.priority] || 'bg-slate-100 text-slate-700'}">${escapeHtml(t.priority)}</span>
+              </div>
+              ${t.notes ? `<p class="text-xs text-slate-600 mt-1">${escapeHtml(t.notes)}</p>` : ''}
+            </div>
+          </div>
+          <button type="button" onclick="deleteTopic('${t.id}')" class="no-print text-slate-400 hover:text-rose-600 p-1 cursor-pointer" title="Remove">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function addOutcome(e) {
+      e.preventDefault();
+      const catEl = document.getElementById('outcome-cat');
+      const askEl = document.getElementById('outcome-ask');
+      const ratEl = document.getElementById('outcome-rationale');
+      if (!askEl.value.trim()) return;
+      state.outcomes.push({
+        id: 'o_' + Date.now(),
+        cat: catEl.value,
+        ask: askEl.value.trim(),
+        rationale: ratEl.value.trim(),
+        status: 'To Request'
+      });
+      askEl.value = '';
+      ratEl.value = '';
+      saveState();
+      renderOutcomes();
+      renderTabs();
+    }
+
+    function setOutcomeStatus(id, status) {
+      const o = state.outcomes.find(x => x.id === id);
+      if (o) o.status = status;
+      saveState();
+      renderOutcomes();
+    }
+
+    function deleteOutcome(id) {
+      state.outcomes = state.outcomes.filter(x => x.id !== id);
+      saveState();
+      renderOutcomes();
+      renderTabs();
+    }
+
+    function renderOutcomes() {
+      const el = document.getElementById('outcomes-list');
+      if (!state.outcomes.length) {
+        el.innerHTML = `<div class="text-center py-6 text-xs text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-200">No desired outcomes added yet. List specific goals, services, or accommodations to request.</div>`;
+        return;
+      }
+      el.innerHTML = state.outcomes.map(o => `
+        <div class="rounded-xl border border-slate-200 bg-white p-3 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 text-[10px] font-bold uppercase">${escapeHtml(o.cat)}</span>
+              <p class="font-bold text-xs sm:text-sm text-slate-900 mt-1">${escapeHtml(o.ask)}</p>
+              ${o.rationale ? `<p class="text-xs text-slate-600 mt-0.5"><strong>Basis:</strong> ${escapeHtml(o.rationale)}</p>` : ''}
+            </div>
+            <button type="button" onclick="deleteOutcome('${o.id}')" class="no-print text-slate-400 hover:text-rose-600 p-1 cursor-pointer" title="Remove">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div class="flex items-center gap-1 pt-1.5 border-t border-slate-100 no-print">
+            ${['To Request', 'Agreed', 'Needs Follow-Up'].map(st => {
+              const active = o.status === st;
+              const cls = active
+                ? (st === 'Agreed' ? 'bg-emerald-600 text-white' : st === 'Needs Follow-Up' ? 'bg-amber-500 text-slate-950' : 'bg-slate-900 text-white')
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200';
+              return `<button type="button" onclick="setOutcomeStatus('${o.id}', '${st}')" class="px-2 py-0.5 rounded-md text-[10px] font-semibold cursor-pointer ${cls}">${st}</button>`;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function generateBasicTemplate(silent) {
+      const sName = state.studentName || '[Student Name]';
+      const gAge = state.gradeAge || '[Grade / Age / School]';
+      const mDate = state.meetingDate || '[Meeting Date]';
+      const vision = state.parentVision || '[Share your long-term vision & strengths for your child]';
+
+      const topicsText = state.topics.length
+        ? state.topics.map((t, i) => `  ${i + 1}. [${t.priority}] ${t.title}${t.notes ? ' — ' + t.notes : ''}`).join('\n')
+        : '  1. Review Present Levels (PLAAFP) and recent progress\n  2. Confirm measurable goals and accommodations';
+
+      const goals = state.outcomes.filter(o => o.cat === 'Annual Goal');
+      const sdi = state.outcomes.filter(o => o.cat === 'Accommodation / SDI');
+      const services = state.outcomes.filter(o => o.cat === 'Related Service');
+      const placement = state.outcomes.filter(o => o.cat === 'Placement / LRE' || o.cat === 'Evaluation / Data');
+
+      const fmtList = (arr, fallback) => arr.length
+        ? arr.map(x => `  - ${x.ask}${x.rationale ? ' (Basis: ' + x.rationale + ')' : ''}`).join('\n')
+        : `  - ${fallback}`;
+
+      state.templateText = [
+        `PARENT IEP PLANNING DRAFT (INFORMATIONAL TEMPLATE — NOT LEGAL ADVICE)`,
+        `====================================================================`,
+        `Student: ${sName} | Grade/School: ${gAge} | Meeting Date: ${mDate}`,
+        ``,
+        `1. PARENT VISION & STUDENT STRENGTHS`,
+        `  ${vision}`,
+        ``,
+        `2. PARENT AGENDA TOPICS TO COVER`,
+        topicsText,
+        ``,
+        `3. PRESENT LEVELS (PLAAFP) — PARENT INPUT`,
+        `  - Current academic & functional strengths:`,
+        `  - Key areas of need observed at home/school:`,
+        ``,
+        `4. PROPOSED ANNUAL MEASURABLE GOALS`,
+        fmtList(goals, '[Add measurable goal with baseline, target, and progress-monitoring schedule]'),
+        ``,
+        `5. SPECIALLY DESIGNED INSTRUCTION (SDI) & ACCOMMODATIONS`,
+        fmtList(sdi, '[Add classroom accommodations, sensory/movement breaks, assistive tech, or testing supports]'),
+        ``,
+        `6. RELATED SERVICES (SPEECH / OT / PT / COUNSELING)`,
+        fmtList(services, '[Specify service type, frequency, duration, and group vs. individual]'),
+        ``,
+        `7. PLACEMENT / LRE, EVALUATIONS & EXTENDED SCHOOL YEAR (ESY)`,
+        fmtList(placement, '[Note Least Restrictive Environment goals and ESY regression/recoupment review]')
+      ].join('\n');
+
+      document.getElementById('template-editor').value = state.templateText;
+      saveState();
+      if (!silent) showToast('Generated IEP draft from your planned topics & outcomes');
+    }
+
+    function updateTemplateText(val) {
+      state.templateText = val;
+      saveState();
+    }
+
+    function updateOriginalIEP(val) {
+      state.originalIEP = val;
+      saveState();
+      renderDiff();
+    }
+
+    function updateModifiedIEP(val) {
+      state.modifiedIEP = val;
+      saveState();
+      renderDiff();
+    }
+
+    function copyOriginalToModified() {
+      state.modifiedIEP = state.originalIEP;
+      document.getElementById('modified-iep').value = state.modifiedIEP;
+      saveState();
+      renderDiff();
+      showToast('Copied original IEP into Modified editor');
+    }
+
+    function appendPlannerToModified() {
+      const additions = [];
+      if (state.parentVision) additions.push(`PARENT VISION: ${state.parentVision}`);
+      if (state.topics.length) {
+        additions.push(`PARENT AGENDA TOPICS:\n` + state.topics.map(t => `- [${t.priority}] ${t.title}${t.notes ? ': ' + t.notes : ''}`).join('\n'));
+      }
+      if (state.outcomes.length) {
+        additions.push(`PROPOSED PARENT MODIFICATIONS / OUTCOMES:\n` + state.outcomes.map(o => `- [${o.cat}] ${o.ask}${o.rationale ? ' (Basis: ' + o.rationale + ')' : ''}`).join('\n'));
+      }
+      if (!additions.length) {
+        showToast('Add topics or outcomes in Tab 1 first');
+        return;
+      }
+      const base = state.modifiedIEP.trim() ? state.modifiedIEP.trim() + '\n\n' : '';
+      state.modifiedIEP = base + additions.join('\n\n');
+      document.getElementById('modified-iep').value = state.modifiedIEP;
+      saveState();
+      renderDiff();
+      showToast('Inserted planned topics & outcomes into Modified IEP');
+    }
+
+    function uploadProvidedIEP(evt) {
+      const file = evt.target.files && evt.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.originalIEP = String(reader.result || '');
+        if (!state.modifiedIEP.trim()) state.modifiedIEP = state.originalIEP;
+        document.getElementById('original-iep').value = state.originalIEP;
+        document.getElementById('modified-iep').value = state.modifiedIEP;
+        saveState();
+        renderDiff();
+        showToast('Loaded provided IEP text');
+      };
+      reader.readAsText(file);
+      evt.target.value = '';
+    }
+
+    function renderDiff() {
+      const origLines = (state.originalIEP || '').split(/\r?\n/);
+      const modLines = (state.modifiedIEP || '').split(/\r?\n/);
+      const out = document.getElementById('diff-output');
+      const stats = document.getElementById('diff-stats');
+
+      if (!state.originalIEP.trim() && !state.modifiedIEP.trim()) {
+        out.innerHTML = `<div class="text-slate-500 italic">Paste an original IEP and edit the modified version above to see tracked changes.</div>`;
+        stats.textContent = '';
+        return;
+      }
+
+      // Simple LCS line diff
+      const m = origLines.length, n = modLines.length;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = m - 1; i >= 0; i--) {
+        for (let j = n - 1; j >= 0; j--) {
+          dp[i][j] = origLines[i] === modLines[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+        }
+      }
+
+      const diffRows = [];
+      let i = 0, j = 0, added = 0, removed = 0;
+      while (i < m && j < n) {
+        if (origLines[i] === modLines[j]) {
+          diffRows.push({ type: 'same', text: origLines[i] });
+          i++; j++;
+        } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+          diffRows.push({ type: 'del', text: origLines[i] });
+          removed++; i++;
+        } else {
+          diffRows.push({ type: 'add', text: modLines[j] });
+          added++; j++;
+        }
+      }
+      while (i < m) { diffRows.push({ type: 'del', text: origLines[i++] }); removed++; }
+      while (j < n) { diffRows.push({ type: 'add', text: modLines[j++] }); added++; }
+
+      stats.textContent = `+${added} added • -${removed} removed`;
+      out.innerHTML = diffRows.map(r => {
+        const txt = escapeHtml(r.text || ' ');
+        if (r.type === 'add') return `<div class="bg-emerald-100/80 text-emerald-950 px-2 py-0.5 rounded">+ ${txt}</div>`;
+        if (r.type === 'del') return `<div class="bg-rose-100/80 text-rose-900 line-through px-2 py-0.5 rounded">- ${txt}</div>`;
+        return `<div class="text-slate-600 px-2 py-0.5">&nbsp; ${txt}</div>`;
+      }).join('');
+    }
+
+    function copyText(elId, msg) {
+      const ta = document.getElementById(elId);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ta.value).then(() => showToast(msg)).catch(() => fallbackCopy(ta, msg));
+      } else {
+        fallbackCopy(ta, msg);
+      }
+    }
+
+    function fallbackCopy(ta, msg) {
+      ta.select();
+      document.execCommand('copy');
+      showToast(msg);
+    }
+
+    function downloadTxt(elId, filename) {
+      const text = document.getElementById(elId).value || '';
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast(`Downloaded ${filename}`);
+    }
+
+    function updateMeta() {
+      state.studentName = document.getElementById('student-name').value;
+      state.gradeAge = document.getElementById('grade-age').value;
+      state.meetingDate = document.getElementById('meeting-date').value;
+      state.parentVision = document.getElementById('parent-vision').value;
+      saveState();
+    }
+
+    function syncInputs() {
+      document.getElementById('student-name').value = state.studentName || '';
+      document.getElementById('grade-age').value = state.gradeAge || '';
+      document.getElementById('meeting-date').value = state.meetingDate || '';
+      document.getElementById('parent-vision').value = state.parentVision || '';
+      document.getElementById('template-editor').value = state.templateText || '';
+      document.getElementById('original-iep').value = state.originalIEP || '';
+      document.getElementById('modified-iep').value = state.modifiedIEP || '';
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function loadDemo() {
+      state = {
+        activeTab: 'planner',
+        studentName: 'Maya R.',
+        gradeAge: 'Grade 3 • Lincoln Elementary',
+        meetingDate: '2027-01-20',
+        parentVision: 'Build reading fluency confidence and independent sensory regulation in general ed.',
+        topics: [
+          { id: 't1', title: 'Reading Fluency & Phonics SDI', priority: 'Must Cover', notes: 'Ask for Wilson/structured literacy 4x/week minutes.', done: false },
+          { id: 't2', title: 'Sensory & Movement Breaks', priority: 'Must Cover', notes: 'Request proactive 5-min sensory breaks every 45 mins.', done: true },
+          { id: 't3', title: 'Extended School Year (ESY) Data', priority: 'Important', notes: 'Review winter break regression data.', done: false }
+        ],
+        outcomes: [
+          { id: 'o1', cat: 'Annual Goal', ask: 'Increase oral reading fluency from 48 to 80 WCPM with 95% accuracy.', rationale: 'Fall benchmark showed 18-word gap vs. grade expectation.', status: 'To Request' },
+          { id: 'o2', cat: 'Accommodation / SDI', ask: 'Provide noise-reducing headphones and preferential quiet seating during independent work.', rationale: 'Reduces auditory overwhelm noted in OT eval.', status: 'Agreed' },
+          { id: 'o3', cat: 'Related Service', ask: 'OT consultation 2x/month (30 min) for classroom sensory toolkit.', rationale: 'Supports transitions between specials and core reading.', status: 'Needs Follow-Up' }
+        ],
+        templateText: '',
+        originalIEP: [
+          'STUDENT: Maya R. — Grade 3 Annual IEP Draft',
+          'PRESENT LEVELS: Maya reads at 48 WCPM and benefits from small-group instruction.',
+          'ACCOMMODATIONS: Extended time (1.5x) on classroom assessments.',
+          'RELATED SERVICES: Speech/Language 1x/week (30 min) group.'
+        ].join('\n'),
+        modifiedIEP: [
+          'STUDENT: Maya R. — Grade 3 Annual IEP Draft (Parent Proposed Edits)',
+          'PRESENT LEVELS: Maya reads at 48 WCPM and benefits from structured literacy small-group instruction.',
+          'ACCOMMODATIONS: Extended time (1.5x) on classroom assessments; noise-reducing headphones and proactive 5-min sensory breaks.',
+          'RELATED SERVICES: Speech/Language 1x/week (30 min) group; OT consultation 2x/month (30 min).'
+        ].join('\n')
+      };
+      generateBasicTemplate(true);
+      saveState();
+      renderAll();
+      showToast('Loaded sample IEP meeting plan & modified IEP');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'iepbridge_backup.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('Saved IEPBridge JSON backup');
+    }
+
+    function importJSON(evt) {
+      const file = evt.target.files && evt.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          state = { ...state, ...parsed };
+          saveState();
+          renderAll();
+          showToast('Restored IEPBridge backup');
+        } catch (e) {
+          showToast('Could not read backup file');
+        }
+      };
+      reader.readAsText(file);
+      evt.target.value = '';
+    }
+
+    function openResetModal() {
+      const m = document.getElementById('reset-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const m = document.getElementById('reset-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function confirmReset() {
+      state = {
+        activeTab: 'planner',
+        studentName: '',
+        gradeAge: '',
+        meetingDate: '',
+        parentVision: '',
+        topics: [],
+        outcomes: [],
+        templateText: '',
+        originalIEP: '',
+        modifiedIEP: ''
+      };
+      saveState();
+      closeResetModal();
+      renderAll();
+      showToast('Cleared all IEPBridge data');
+    }
+
+    function renderAll() {
+      syncInputs();
+      renderTopicChips();
+      renderTopics();
+      renderOutcomes();
+      switchTab(state.activeTab || 'planner');
+    }
+
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
